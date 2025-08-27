@@ -133,7 +133,7 @@ export function AdminDashboard() {
         title: "Total Users",
         value: "52,341",
         change: "+12.5%",
-        changeType: "positive" as const,
+        changeType: "positive" as "positive" | "negative" | "neutral",
         icon: Users,
         color: "bg-brand-blue"
       },
@@ -163,7 +163,7 @@ export function AdminDashboard() {
           title: "Pending Payouts",
           value: "$45,230",
           change: "8 pending",
-          changeType: "neutral" as const,
+          changeType: "neutral" as "positive" | "negative" | "neutral",
           icon: Wallet,
           color: "bg-yellow-500"
         }
@@ -758,7 +758,7 @@ export function AdminDashboard() {
 
   <div className="flex flex-1">
     {/* Sidebar (hidden on mobile, shown on md+) */}
-    <aside className="hidden md:block w-64 bg-white shadow-sm h-[calc(100vh-65px)] overflow-y-auto">
+    <aside className="hidden md:block w-64 bg-white shadow-sm  overflow-y-auto">
       <nav className="p-4">
         <div className="space-y-2">
           {menuItems.map((item) => {

@@ -110,25 +110,29 @@ export function TradingManagement() {
 
   return (
     <div className="p-4 space-y-6">
+
       {/* Stats Cards - Fully Responsive */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {tradingStats.map((stat, index) => {
-          const Icon = stat.icon;
-          return (
-            <Card key={index} className="h-fit">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
-                    <p className="text-2xl font-bold">{stat.value}</p>
-                  </div>
-                  <Icon size={24} className="text-brand-blue flex-shrink-0" />
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+  {tradingStats.map((stat, index) => {
+    const Icon = stat.icon;
+    return (
+      <Card key={index} className="h-fit">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
+              <p className="text-2xl font-bold">{stat.value}</p>
+            </div>
+            <Icon size={24} className="text-brand-blue flex-shrink-0" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  })}
+</div>
+
+
+
 
       {/* Main Content - Responsive Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
