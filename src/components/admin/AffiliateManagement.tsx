@@ -1,12 +1,4 @@
-import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { Input } from "../ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
-import { Progress } from "../ui/progress";
+import React, { useState } from "react";
 import { 
   UserPlus, 
   DollarSign, 
@@ -30,15 +22,25 @@ import {
   FileText,
   Globe,
   Mail,
-  Phone
+  Phone,
+  Menu,
+  X,
+  ChevronDown
 } from "lucide-react";
-import { useAdmin } from "../AdminContext";
 
-export function AffiliateManagement() {
-  const { adminUser, hasPermission } = useAdmin();
+export default function AffiliateManagement() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedAffiliate, setSelectedAffiliate] = useState<string | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('affiliates');
+  const [selectOpen, setSelectOpen] = useState(false);
+
+  // Mock admin context
+  const adminUser = { role: 'admin' };
+  const hasPermission = (permission: string) => true;
+  const isAffiliateDataManager = adminUser?.role === 'affiliate-data-manager';
+  const isAffiliateManager = adminUser?.role === 'affiliate-manager';
 
   const affiliateStats = [
     { label: 'Total Affiliates', value: '2,847', change: '+15.3%', icon: UserPlus },
@@ -209,14 +211,175 @@ export function AffiliateManagement() {
     }
   ];
 
+  // Custom components
+  const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+    <div className={`bg-white rounded-lg border border-gray-200 shadow-sm ${className}`}>
+      {children}
+    </div>
+  );
+
+  const CardHeader = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+    <div className={`p-4 sm:p-6 ${className}`}>
+      {children}
+    </div>
+  );
+
+  const CardContent = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+    <div className={`p-4 sm:p-6 pt-0 ${className}`}>
+      {children}
+    </div>
+  );
+
+  const CardTitle = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+    <h3 className={`text-lg sm:text-xl font-semibold leading-none tracking-tight ${className}`}>
+      {children}
+    </h3>
+  );
+
+  const CardDescription = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+    <p className={`text-sm text-gray-600 mt-1.5 ${className}`}>
+      {children}
+    </p>
+  );
+
+  const Button = ({ 
+    children, 
+    className = "", 
+    variant = "default", 
+    size = "default",
+    onClick,
+    ...props 
+  }: { 
+    children: React.ReactNode; 
+    className?: string;
+    variant?: "default" | "outline" | "ghost";
+    size?: "default" | "sm";
+    onClick?: () => void;
+    [key: string]: any;
+  }) => {
+    const baseClasses = "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
+    
+    const variants = {
+      default: "bg-blue-600 text-white hover:bg-blue-700",
+      outline: "border border-gray-300 bg-transparent hover:bg-gray-50",
+      ghost: "hover:bg-gray-100 hover:text-gray-900"
+    };
+    
+    const sizes = {
+      default: "h-10 py-2 px-4",
+      sm: "h-9 px-3 text-sm"
+    };
+
+    return (
+      <button
+        className={`${baseClasses} ${variants[variant]} ${sizes[size]} ${className}`}
+        onClick={onClick}
+        {...props}
+      >
+        {children}
+      </button>
+    );
+  };
+
+  const Badge = ({ 
+    children, 
+    className = "", 
+    variant = "default" 
+  }: { 
+    children: React.ReactNode; 
+    className?: string;
+    variant?: "default" | "outline";
+  }) => {
+    const baseClasses = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
+    const variants = {
+      default: "border-transparent bg-gray-900 text-gray-50",
+      outline: "text-gray-950 border-gray-200"
+    };
+
+    return (
+      <div className={`${baseClasses} ${variants[variant]} ${className}`}>
+        {children}
+      </div>
+    );
+  };
+
+  const Input = ({ 
+    className = "", 
+    placeholder = "",
+    value,
+    onChange,
+    ...props 
+  }: { 
+    className?: string;
+    placeholder?: string;
+    value?: string;
+    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    [key: string]: any;
+  }) => (
+    <input
+      className={`flex h-10 w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      placeholder={placeholder}
+      value={value}
+      onChange={onChange}
+      {...props}
+    />
+  );
+
+  const Select = ({ 
+    children,
+    value,
+    onValueChange
+  }: { 
+    children: React.ReactNode;
+    value?: string;
+    onValueChange?: (value: string) => void;
+  }) => (
+    <div className="relative">
+      <button
+        className="flex h-10 w-full items-center justify-between rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm ring-offset-background placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        onClick={() => setSelectOpen(!selectOpen)}
+      >
+        <span>{value === 'all' ? 'All Status' : value?.replace('_', ' ').toUpperCase()}</span>
+        <ChevronDown className="h-4 w-4 opacity-50" />
+      </button>
+      {selectOpen && (
+        <div className="absolute z-50 mt-1 w-full rounded-md border border-gray-300 bg-white shadow-lg">
+          <div className="py-1">
+            {['all', 'active', 'pending', 'under_review', 'suspended'].map((option) => (
+              <button
+                key={option}
+                className="relative flex w-full cursor-pointer select-none items-center py-1.5 pl-8 pr-2 text-sm outline-none hover:bg-gray-100 focus:bg-gray-100"
+                onClick={() => {
+                  onValueChange?.(option);
+                  setSelectOpen(false);
+                }}
+              >
+                {option === 'all' ? 'All Status' : option.replace('_', ' ').toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const Progress = ({ value = 0, className = "" }: { value?: number; className?: string }) => (
+    <div className={`relative h-4 w-full overflow-hidden rounded-full bg-gray-200 ${className}`}>
+      <div
+        className="h-full w-full flex-1 bg-blue-600 transition-all"
+        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+      />
+    </div>
+  );
+
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800';
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'under_review': return 'bg-orange-100 text-orange-800';
-      case 'suspended': return 'bg-red-100 text-red-800';
-      case 'inactive': return 'bg-gray-100 text-gray-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'active': return 'bg-green-100 text-green-800 border-green-200';
+      case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'under_review': return 'bg-orange-100 text-orange-800 border-orange-200';
+      case 'suspended': return 'bg-red-100 text-red-800 border-red-200';
+      case 'inactive': return 'bg-gray-100 text-gray-800 border-gray-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
@@ -237,27 +400,100 @@ export function AffiliateManagement() {
     return matchesSearch && matchesStatus;
   });
 
-  // Role-specific content
-  const isAffiliateDataManager = adminUser?.role === 'affiliate-data-manager';
-  const isAffiliateManager = adminUser?.role === 'affiliate-manager';
+  // Mobile-friendly affiliate cards
+  const AffiliateCard = ({ affiliate }: { affiliate: any }) => (
+    <Card className="mb-4 lg:hidden">
+      <CardContent className="p-3 sm:p-4">
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <div className="flex-1 min-w-0">
+              <h3 className="font-medium text-gray-900 text-sm sm:text-base truncate">{affiliate.name}</h3>
+              <p className="text-xs sm:text-sm text-gray-500 truncate">{affiliate.email}</p>
+              <p className="text-xs text-gray-400 truncate">{affiliate.website}</p>
+            </div>
+            <div className="flex flex-row sm:flex-col gap-1">
+              <Badge variant="outline" className={`${getTierColor(affiliate.tier)} text-xs`}>
+                {affiliate.tier.toUpperCase()}
+              </Badge>
+              <Badge variant="outline" className={`${getStatusColor(affiliate.status)} text-xs`}>
+                {affiliate.status.replace('_', ' ').toUpperCase()}
+              </Badge>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
+            <div>
+              <p className="text-gray-600 mb-1">Type</p>
+              <p className="font-medium">{affiliate.type}</p>
+            </div>
+            <div>
+              <p className="text-gray-600 mb-1">Countries</p>
+              <p className="font-medium">{affiliate.countries.join(', ')}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
+            <div>
+              <p className="text-gray-600 mb-1">Clicks</p>
+              <p className="font-medium">{affiliate.clicks.toLocaleString()}</p>
+            </div>
+            <div>
+              <p className="text-gray-600 mb-1">Conversion Rate</p>
+              <p className="font-medium text-blue-600">{affiliate.conversionRate}%</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
+            <div>
+              <p className="text-gray-600 mb-1">Commission Earned</p>
+              <p className="font-medium text-green-600">${affiliate.commissionEarned.toLocaleString()}</p>
+            </div>
+            <div>
+              <p className="text-gray-600 mb-1">Commission Rate</p>
+              <p className="font-medium">{affiliate.commissionRate}%</p>
+            </div>
+          </div>
+
+          <div className="flex space-x-2 pt-2">
+            <Button variant="ghost" size="sm" className="flex-1 text-xs sm:text-sm">
+              <Eye size={14} className="mr-1 sm:mr-2" />
+              View
+            </Button>
+            <Button variant="ghost" size="sm" className="flex-1 text-xs sm:text-sm">
+              <Edit3 size={14} className="mr-1 sm:mr-2" />
+              Edit
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  const tabs = [
+    { id: 'affiliates', label: 'Affiliates' },
+    { id: 'payouts', label: 'Payouts' },
+    { id: 'campaigns', label: 'Campaigns' },
+    { id: 'analytics', label: 'Analytics' },
+    ...(isAffiliateDataManager || hasPermission('*') ? [{ id: 'fraud', label: 'Fraud Detection' }] : [])
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 min-h-screen bg-gray-50 ">
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 ">
         {affiliateStats.map((stat, index) => {
           const Icon = stat.icon;
           return (
             <Card key={index} className="hover:shadow-lg transition-shadow">
-              <CardContent className="p-4">
+              <CardContent className="p-3 sm:p-4 ">
                 <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600">{stat.label}</p>
-                    <p className="text-2xl font-bold text-brand-black">{stat.value}</p>
-                    <p className="text-sm text-green-600 font-medium">{stat.change}</p>
+                  <div className="flex-1 min-w-0 sm:pt-3 pt-2">
+                    <p className="text-xs sm:text-sm text-gray-600 truncate">{stat.label}</p>
+                    <p className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900">{stat.value}</p>
+                    <p className="text-xs sm:text-sm text-green-600 font-medium">{stat.change}</p>
                   </div>
-                  <div className="w-12 h-12 bg-brand-blue rounded-lg flex items-center justify-center">
-                    <Icon size={24} className="text-white" />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0 ml-2">
+                    <Icon size={18} className="text-white sm:w-6 sm:h-6" />
                   </div>
                 </div>
               </CardContent>
@@ -266,94 +502,160 @@ export function AffiliateManagement() {
         })}
       </div>
 
-      {/* Main Content Tabs */}
-      <Tabs defaultValue="affiliates" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5 lg:w-auto">
-          <TabsTrigger value="affiliates">Affiliates</TabsTrigger>
-          <TabsTrigger value="payouts">Payouts</TabsTrigger>
-          <TabsTrigger value="campaigns">Campaigns</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          {(isAffiliateDataManager || hasPermission('*')) && (
-            <TabsTrigger value="fraud">Fraud Detection</TabsTrigger>
-          )}
-        </TabsList>
+      {/* Tab Navigation */}
+      <Card>
+        <CardContent className="p-2">
 
-        {/* Affiliates Tab */}
-        <TabsContent value="affiliates">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-brand-black">Affiliate Partners</CardTitle>
-                  <CardDescription>Manage affiliate partnerships and performance</CardDescription>
-                </div>
-                <div className="flex space-x-2">
-                  <Button variant="outline" size="sm">
-                    <Upload size={16} className="mr-2" />
-                    Import
-                  </Button>
-                  <Button variant="outline" size="sm">
-                    <Download size={16} className="mr-2" />
-                    Export
-                  </Button>
-                  {isAffiliateManager && (
-                    <Button className="bg-brand-blue hover:bg-brand-blue/90">
-                      <UserPlus size={16} className="mr-2" />
-                      Add Partner
-                    </Button>
-                  )}
+
+
+
+
+  {/* Desktop Tab Navigation */}
+
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:space-x-1 space-y-2 sm:space-y-0  mt-5">
+  {tabs.map((tab) => (
+    <button
+      key={tab.id}
+      className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+        activeTab === tab.id 
+          ? 'bg-blue-600 text-white' 
+          : 'text-gray-700 hover:bg-gray-100'
+      }`}
+      onClick={() => setActiveTab(tab.id)}
+    >
+      {tab.label}
+    </button>
+  ))}
+</div>
+
+
+
+
+
+
+
+          {/* Mobile Tab Navigation */}
+          <div className="lg:hidden">
+            <Button
+              variant="outline"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="w-full justify-between mb-2"
+            >
+              <span className="text-sm">Navigation Menu</span>
+              {isMobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+            </Button>
+            {isMobileMenuOpen && (
+              <div className="space-y-1">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    className={`w-full text-left px-4 py-2 text-sm rounded-md transition-colors ${
+                      activeTab === tab.id 
+                        ? 'bg-blue-600 text-white' 
+                        : 'text-gray-700 hover:bg-gray-100'
+                    }`}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setIsMobileMenuOpen(false);
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </CardContent>
+      </Card>
+
+      {/* Tab Content */}
+      {activeTab === 'affiliates' && (
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col space-y-4 md:flex-row md:items-center md:justify-between md:space-y-0">
+              <div>
+                <CardTitle className="text-gray-900">Affiliate Partners</CardTitle>
+                <CardDescription>Manage affiliate partnerships and performance</CardDescription>
+              </div>
+              <div className="flex flex-col  sm:flex-row md:justify-between gap-2">
+                <Button variant="outline" size="sm" className="text-xs sm:text-sm">
+                  <Upload size={14} className="mr-1 sm:mr-2" />
+                  Import
+                </Button>
+                <Button variant="outline" size="sm" className="text-xs sm:text-sm">
+                  <Download size={14} className="mr-1 sm:mr-2" />
+                  Export
+                </Button>
+                <Button className="text-xs sm:text-sm">
+                  <UserPlus size={14} className="mr-1 sm:mr-2" />
+                  Add Partner
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {/* Filters */}
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6">
+              <div className="flex-1">
+                <div className="relative">
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Input
+                    placeholder="Search affiliates by name or email..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 text-sm"
+                  />
                 </div>
               </div>
-            </CardHeader>
-            <CardContent>
-              {/* Filters */}
-              <div className="flex flex-col md:flex-row gap-4 mb-6">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <Input
-                      placeholder="Search affiliates by name or email..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-40">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="under_review">Under Review</SelectItem>
-                    <SelectItem value="suspended">Suspended</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              {/* <div className="w-full sm:w-40">
+                <Select value={statusFilter} onValueChange={setStatusFilter} />
+              </div> */}
+            </div>
 
-              {/* Affiliates Table */}
-              <div className="border rounded-lg overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Partner</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Performance</TableHead>
-                      <TableHead>Commission</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
+            {/* Mobile Cards */}
+            <div className="lg:hidden">
+              {filteredAffiliates.map((affiliate) => (
+                <AffiliateCard key={affiliate.id} affiliate={affiliate} />
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden lg:block border rounded-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[280px]">Partner</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[150px]">Type</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[200px]">Performance</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[120px]">Commission</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[100px]">Status</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[100px]">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
                     {filteredAffiliates.map((affiliate) => (
-                      <TableRow key={affiliate.id}>
-                        <TableCell>
+                      <tr key={affiliate.id} className="hover:bg-gray-50">
+                        <td className="px-4 py-4">
                           <div className="space-y-1">
                             <div className="flex items-center space-x-3">
-                              <div>
-                                <p className="font-medium text-brand-black">{affiliate.name}</p>
+                              <div className="min-w-0 flex-1">
+                                <p className="font-medium text-gray-900">{affiliate.name}</p>
                                 <p className="text-sm text-gray-500">{affiliate.email}</p>
                                 <p className="text-xs text-gray-400">{affiliate.website}</p>
                               </div>
@@ -362,16 +664,14 @@ export function AffiliateManagement() {
                               </Badge>
                             </div>
                           </div>
-                        </TableCell>
-                        <TableCell>
+                        </td>
+                        <td className="px-4 py-4">
                           <div>
                             <p className="text-sm font-medium">{affiliate.type}</p>
-                            <p className="text-xs text-gray-500">
-                              {affiliate.countries.join(', ')}
-                            </p>
+                            <p className="text-xs text-gray-500">{affiliate.countries.join(', ')}</p>
                           </div>
-                        </TableCell>
-                        <TableCell>
+                        </td>
+                        <td className="px-4 py-4">
                           <div className="space-y-1">
                             <div className="flex items-center space-x-2">
                               <MousePointer size={14} className="text-gray-400" />
@@ -382,14 +682,14 @@ export function AffiliateManagement() {
                               <span className="text-sm">{affiliate.referrals.toLocaleString()} referrals</span>
                             </div>
                             <div className="flex items-center space-x-2">
-                              <Target size={14} className="text-brand-blue" />
-                              <span className="text-sm font-medium text-brand-blue">
+                              <Target size={14} className="text-blue-600" />
+                              <span className="text-sm font-medium text-blue-600">
                                 {affiliate.conversionRate}% conversion
                               </span>
                             </div>
                           </div>
-                        </TableCell>
-                        <TableCell>
+                        </td>
+                        <td className="px-4 py-4">
                           <div>
                             <p className="font-medium text-green-600">
                               ${affiliate.commissionEarned.toLocaleString()}
@@ -398,347 +698,339 @@ export function AffiliateManagement() {
                               {affiliate.commissionRate}% rate
                             </p>
                           </div>
-                        </TableCell>
-                        <TableCell>
+                        </td>
+                        <td className="px-4 py-4">
                           <Badge variant="outline" className={getStatusColor(affiliate.status)}>
                             {affiliate.status.replace('_', ' ').toUpperCase()}
                           </Badge>
-                        </TableCell>
-                        <TableCell>
+                        </td>
+                        <td className="px-4 py-4">
                           <div className="flex space-x-2">
                             <Button variant="ghost" size="sm">
                               <Eye size={16} />
                             </Button>
-                            {(isAffiliateManager || hasPermission('*')) && (
-                              <Button variant="ghost" size="sm">
-                                <Edit3 size={16} />
-                              </Button>
-                            )}
+                            <Button variant="ghost" size="sm">
+                              <Edit3 size={16} />
+                            </Button>
                           </div>
-                        </TableCell>
-                      </TableRow>
+                        </td>
+                      </tr>
                     ))}
-                  </TableBody>
-                </Table>
+                  </tbody>
+                </table>
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-        {/* Payouts Tab */}
-        <TabsContent value="payouts">
-          <div className="grid lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-brand-black">Pending Payouts</CardTitle>
-                <CardDescription>Commission payments awaiting approval</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {pendingPayouts.map((payout, index) => (
-                    <div key={index} className="border rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <div>
-                          <h4 className="font-medium text-brand-black">{payout.affiliateName}</h4>
-                          <p className="text-sm text-gray-600">{payout.period}</p>
-                        </div>
-                        <Badge 
-                          variant="outline" 
-                          className={
-                            payout.status === 'approved' ? 'text-green-600 border-green-600' :
-                            payout.status === 'processing' ? 'text-blue-600 border-blue-600' :
-                            'text-yellow-600 border-yellow-600'
-                          }
-                        >
-                          {payout.status.replace('_', ' ').toUpperCase()}
-                        </Badge>
-                      </div>
-                      <div className="grid grid-cols-3 gap-4 text-sm mb-4">
-                        <div>
-                          <p className="text-gray-600">Amount</p>
-                          <p className="font-bold text-green-600">${payout.amount.toLocaleString()}</p>
-                        </div>
-                        <div>
-                          <p className="text-gray-600">Conversions</p>
-                          <p className="font-medium">{payout.conversions}</p>
-                        </div>
-                        <div>
-                          <p className="text-gray-600">Due Date</p>
-                          <p className="font-medium">{payout.dueDate}</p>
-                        </div>
-                      </div>
-                      {(isAffiliateManager || hasPermission('finance.manage')) && (
-                        <div className="flex space-x-2">
-                          <Button size="sm" className="bg-green-600 hover:bg-green-700">
-                            <CheckCircle size={16} className="mr-2" />
-                            Approve
-                          </Button>
-                          <Button size="sm" variant="outline" className="text-red-600 border-red-600">
-                            <XCircle size={16} className="mr-2" />
-                            Reject
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-brand-black">Payout Statistics</CardTitle>
-                <CardDescription>Monthly commission overview</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-6">
-                  <div>
-                    <div className="flex justify-between text-sm mb-2">
-                      <span>January 2024 Payouts</span>
-                      <span className="font-medium">$11,650</span>
-                    </div>
-                    <Progress value={75} className="h-2" />
-                    <p className="text-xs text-gray-500 mt-1">75% processed</p>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-4 text-center">
-                    <div className="p-3 bg-green-50 rounded-lg">
-                      <p className="text-2xl font-bold text-green-600">$847K</p>
-                      <p className="text-sm text-gray-600">Total Paid (YTD)</p>
-                    </div>
-                    <div className="p-3 bg-blue-50 rounded-lg">
-                      <p className="text-2xl font-bold text-brand-blue">$23K</p>
-                      <p className="text-sm text-gray-600">Avg Monthly</p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-medium mb-3">Top Earners This Month</h4>
-                    <div className="space-y-2">
-                      {topAffiliates.slice(0, 3).map((affiliate, index) => (
-                        <div key={index} className="flex justify-between items-center">
-                          <span className="text-sm">{affiliate.name}</span>
-                          <span className="font-medium text-green-600">
-                            ${(affiliate.commissionEarned * 0.1).toLocaleString()}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Campaigns Tab */}
-        <TabsContent value="campaigns">
+      {activeTab === 'payouts' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-brand-black">Marketing Campaigns</CardTitle>
-                  <CardDescription>Manage promotional campaigns and tracking</CardDescription>
-                </div>
-                {isAffiliateManager && (
-                  <Button className="bg-brand-orange hover:bg-brand-orange/90">
-                    <Link size={16} className="mr-2" />
-                    Create Campaign
-                  </Button>
-                )}
-              </div>
+              <CardTitle className="text-gray-900">Pending Payouts</CardTitle>
+              <CardDescription>Commission payments awaiting approval</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {campaignData.map((campaign) => (
-                  <div key={campaign.id} className="border rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <div>
-                        <h4 className="font-medium text-brand-black">{campaign.name}</h4>
-                        <p className="text-sm text-gray-600">{campaign.type}</p>
+              <div className="space-y-3 sm:space-y-4">
+                {pendingPayouts.map((payout, index) => (
+                  <div key={index} className="border rounded-lg p-3 sm:p-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 mb-3">
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-medium text-gray-900 text-sm sm:text-base truncate">{payout.affiliateName}</h4>
+                        <p className="text-xs sm:text-sm text-gray-600">{payout.period}</p>
                       </div>
-                      <Badge className="bg-green-100 text-green-800">
-                        {campaign.status.toUpperCase()}
+                      <Badge 
+                        variant="outline" 
+                        className={`self-start text-xs ${
+                          payout.status === 'approved' ? 'text-green-600 border-green-600' :
+                          payout.status === 'processing' ? 'text-blue-600 border-blue-600' :
+                          'text-yellow-600 border-yellow-600'
+                        }`}
+                      >
+                        {payout.status.replace('_', ' ').toUpperCase()}
                       </Badge>
                     </div>
-                    <div className="grid grid-cols-4 gap-4 text-sm">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 text-xs sm:text-sm mb-3 sm:mb-4">
                       <div>
-                        <p className="text-gray-600">Duration</p>
-                        <p className="font-medium">{campaign.startDate} - {campaign.endDate}</p>
+                        <p className="text-gray-600 mb-1">Amount</p>
+                        <p className="font-bold text-green-600">${payout.amount.toLocaleString()}</p>
                       </div>
                       <div>
-                        <p className="text-gray-600">Participants</p>
-                        <p className="font-medium">{campaign.participants}</p>
+                        <p className="text-gray-600 mb-1">Conversions</p>
+                        <p className="font-medium">{payout.conversions}</p>
                       </div>
                       <div>
-                        <p className="text-gray-600">Conversions</p>
-                        <p className="font-medium text-brand-blue">{campaign.conversions}</p>
+                        <p className="text-gray-600 mb-1">Due Date</p>
+                        <p className="font-medium">{payout.dueDate}</p>
                       </div>
-                      <div>
-                        <p className="text-gray-600">Revenue</p>
-                        <p className="font-medium text-green-600">${campaign.revenue.toLocaleString()}</p>
-                      </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Button size="sm" className="bg-green-600 hover:bg-green-700 flex-1 sm:flex-none text-xs sm:text-sm">
+                        <CheckCircle size={14} className="mr-1 sm:mr-2" />
+                        Approve
+                      </Button>
+                      <Button variant="outline" size="sm" className="text-red-600 border-red-600 flex-1 sm:flex-none text-xs sm:text-sm">
+                        <XCircle size={14} className="mr-1 sm:mr-2" />
+                        Reject
+                      </Button>
                     </div>
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
 
-        {/* Analytics Tab */}
-        <TabsContent value="analytics">
-          <div className="grid lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-brand-black">Conversion Analytics</CardTitle>
-                <CardDescription>Detailed performance metrics</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-6">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
-                      <p className="text-2xl font-bold text-brand-blue">73.2%</p>
-                      <p className="text-sm text-gray-600">Avg Conversion Rate</p>
-                    </div>
-                    <div className="text-center p-4 bg-orange-50 rounded-lg">
-                      <p className="text-2xl font-bold text-brand-orange">$127</p>
-                      <p className="text-sm text-gray-600">Avg Revenue per Click</p>
-                    </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-gray-900">Payout Statistics</CardTitle>
+              <CardDescription>Monthly commission overview</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4 sm:space-y-6">
+                <div>
+                  <div className="flex justify-between text-xs sm:text-sm mb-2">
+                    <span>January 2024 Payouts</span>
+                    <span className="font-medium">$11,650</span>
                   </div>
-                  
-                  <div>
-                    <h4 className="font-medium mb-3">Top Converting Countries</h4>
-                    <div className="space-y-2">
-                      {[
-                        { country: 'United States', rate: 78.5 },
-                        { country: 'United Kingdom', rate: 72.3 },
-                        { country: 'Canada', rate: 69.8 },
-                        { country: 'Australia', rate: 67.2 }
-                      ].map((item, index) => (
-                        <div key={index} className="flex justify-between items-center">
-                          <span className="text-sm">{item.country}</span>
-                          <div className="flex items-center space-x-2">
-                            <div className="w-16 bg-gray-200 rounded-full h-2">
-                              <div 
-                                className="bg-brand-blue h-2 rounded-full" 
-                                style={{ width: `${item.rate}%` }}
-                              />
-                            </div>
-                            <span className="text-sm font-medium">{item.rate}%</span>
-                          </div>
-                        </div>
-                      ))}
+                  <Progress value={75} className="h-2" />
+                  <p className="text-xs text-gray-500 mt-1">75% processed</p>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 text-center">
+                  <div className="p-3 bg-green-50 rounded-lg">
+                    <p className="text-lg sm:text-xl lg:text-2xl font-bold text-green-600">$847K</p>
+                    <p className="text-xs sm:text-sm text-gray-600">Total Paid (YTD)</p>
+                  </div>
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <p className="text-lg sm:text-xl lg:text-2xl font-bold text-blue-600">$23K</p>
+                    <p className="text-xs sm:text-sm text-gray-600">Avg Monthly</p>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-medium mb-3 text-sm sm:text-base">Top Earners This Month</h4>
+                  <div className="space-y-2">
+                    {topAffiliates.slice(0, 3).map((affiliate, index) => (
+                      <div key={index} className="flex justify-between items-center">
+                        <span className="text-xs sm:text-sm truncate flex-1 mr-2">{affiliate.name}</span>
+                        <span className="font-medium text-green-600 flex-shrink-0 text-xs sm:text-sm">
+                          ${(affiliate.commissionEarned * 0.1).toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {activeTab === 'campaigns' && (
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+              <div>
+                <CardTitle className="text-gray-900">Marketing Campaigns</CardTitle>
+                <CardDescription>Manage promotional campaigns and tracking</CardDescription>
+              </div>
+              <Button className="bg-orange-600 hover:bg-orange-700 text-xs sm:text-sm">
+                <Link size={14} className="mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Create Campaign</span>
+                <span className="sm:hidden">Create</span>
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3 sm:space-y-4">
+              {campaignData.map((campaign) => (
+                <div key={campaign.id} className="border rounded-lg p-3 sm:p-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 mb-3">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-medium text-gray-900 text-sm sm:text-base truncate">{campaign.name}</h4>
+                      <p className="text-xs sm:text-sm text-gray-600">{campaign.type}</p>
+                    </div>
+                    <Badge className="bg-green-100 text-green-800 self-start text-xs">
+                      {campaign.status.toUpperCase()}
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 text-xs sm:text-sm">
+                    <div>
+                      <p className="text-gray-600 mb-1">Duration</p>
+                      <p className="font-medium break-words">{campaign.startDate} - {campaign.endDate}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600 mb-1">Participants</p>
+                      <p className="font-medium">{campaign.participants}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600 mb-1">Conversions</p>
+                      <p className="font-medium text-blue-600">{campaign.conversions}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600 mb-1">Revenue</p>
+                      <p className="font-medium text-green-600">${campaign.revenue.toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-brand-black">Traffic Sources</CardTitle>
-                <CardDescription>Affiliate traffic breakdown</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {[
-                    { source: 'Organic Search', percentage: 35, traffic: 12450 },
-                    { source: 'Social Media', percentage: 28, traffic: 9980 },
-                    { source: 'Email Marketing', percentage: 22, traffic: 7830 },
-                    { source: 'Direct', percentage: 15, traffic: 5340 }
-                  ].map((source, index) => (
-                    <div key={index} className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-sm font-medium">{source.source}</span>
-                        <span className="text-sm text-gray-600">{source.percentage}%</span>
+      {activeTab === 'analytics' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-gray-900">Conversion Analytics</CardTitle>
+              <CardDescription>Detailed performance metrics</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4 sm:space-y-6">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div className="text-center p-3 sm:p-4 bg-blue-50 rounded-lg">
+                    <p className="text-lg sm:text-xl lg:text-2xl font-bold text-blue-600">73.2%</p>
+                    <p className="text-xs sm:text-sm text-gray-600">Avg Conversion Rate</p>
+                  </div>
+                  <div className="text-center p-3 sm:p-4 bg-orange-50 rounded-lg">
+                    <p className="text-lg sm:text-xl lg:text-2xl font-bold text-orange-600">$127</p>
+                    <p className="text-xs sm:text-sm text-gray-600">Avg Revenue per Click</p>
+                  </div>
+                </div>
+                
+                <div>
+                  <h4 className="font-medium mb-3 text-sm sm:text-base">Top Converting Countries</h4>
+                  <div className="space-y-2">
+                    {[
+                      { country: 'United States', rate: 78.5 },
+                      { country: 'United Kingdom', rate: 72.3 },
+                      { country: 'Canada', rate: 69.8 },
+                      { country: 'Australia', rate: 67.2 }
+                    ].map((item, index) => (
+                      <div key={index} className="flex justify-between items-center">
+                        <span className="text-xs sm:text-sm truncate flex-1 mr-2">{item.country}</span>
+                        <div className="flex items-center space-x-2 flex-shrink-0">
+                          <div className="w-12 sm:w-16 bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-blue-600 h-2 rounded-full" 
+                              style={{ width: `${item.rate}%` }}
+                            />
+                          </div>
+                          <span className="text-xs sm:text-sm font-medium w-8 sm:w-10 text-right">{item.rate}%</span>
+                        </div>
                       </div>
-                      <div className="flex items-center space-x-3">
-                        <Progress value={source.percentage} className="flex-1 h-2" />
-                        <span className="text-xs text-gray-500">{source.traffic.toLocaleString()}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-gray-900">Traffic Sources</CardTitle>
+              <CardDescription>Affiliate traffic breakdown</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3 sm:space-y-4">
+                {[
+                  { source: 'Organic Search', percentage: 35, traffic: 12450 },
+                  { source: 'Social Media', percentage: 28, traffic: 9980 },
+                  { source: 'Email Marketing', percentage: 22, traffic: 7830 },
+                  { source: 'Direct', percentage: 15, traffic: 5340 }
+                ].map((source, index) => (
+                  <div key={index} className="space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-xs sm:text-sm font-medium truncate flex-1 mr-2">{source.source}</span>
+                      <span className="text-xs sm:text-sm text-gray-600 flex-shrink-0">{source.percentage}%</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <Progress value={source.percentage} className="flex-1 h-2" />
+                      <span className="text-xs text-gray-500 flex-shrink-0 w-10 sm:w-12 text-right">
+                        {source.traffic.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {activeTab === 'fraud' && (isAffiliateDataManager || hasPermission('*')) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2 text-gray-900">
+              <AlertTriangle size={18} className="text-red-600 flex-shrink-0 sm:w-5 sm:h-5" />
+              <span>Fraud Detection & Security</span>
+            </CardTitle>
+            <CardDescription>Monitor suspicious activities and protect platform integrity</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4 sm:space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                <div className="text-center p-3 sm:p-4 bg-red-50 rounded-lg border border-red-200">
+                  <p className="text-lg sm:text-xl lg:text-2xl font-bold text-red-600">2</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Active Alerts</p>
+                </div>
+                <div className="text-center p-3 sm:p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                  <p className="text-lg sm:text-xl lg:text-2xl font-bold text-yellow-600">8</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Under Investigation</p>
+                </div>
+                <div className="text-center p-3 sm:p-4 bg-green-50 rounded-lg border border-green-200">
+                  <p className="text-lg sm:text-xl lg:text-2xl font-bold text-green-600">23</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Resolved This Month</p>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-medium mb-3 sm:mb-4 text-sm sm:text-base">Recent Fraud Alerts</h4>
+                <div className="space-y-3 sm:space-y-4">
+                  {fraudAlerts.map((alert, index) => (
+                    <div key={index} className="border rounded-lg p-3 sm:p-4 border-l-4 border-l-red-500">
+                      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 sm:gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
+                            <Badge 
+                              variant="outline" 
+                              className={`self-start text-xs ${
+                                alert.severity === 'high' ? 'text-red-600 border-red-600' :
+                                'text-yellow-600 border-yellow-600'
+                              }`}
+                            >
+                              {alert.severity.toUpperCase()}
+                            </Badge>
+                            <span className="font-medium text-xs sm:text-sm">{alert.type}</span>
+                          </div>
+                          <h5 className="font-medium text-gray-900 text-sm sm:text-base truncate mb-1">{alert.affiliateName}</h5>
+                          <p className="text-xs sm:text-sm text-gray-600 mb-2">{alert.description}</p>
+                          <p className="text-xs text-gray-500">
+                            Detected: {alert.detectedDate} | Status: {alert.status}
+                          </p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2 lg:flex-shrink-0">
+                          <Button variant="outline" size="sm" className="flex-1 sm:flex-none text-xs sm:text-sm">
+                            <Eye size={14} className="mr-1 sm:mr-2" />
+                            <span className="hidden sm:inline">Investigate</span>
+                            <span className="sm:hidden">View</span>
+                          </Button>
+                          <Button size="sm" className="bg-red-600 hover:bg-red-700 flex-1 sm:flex-none text-xs sm:text-sm">
+                            <XCircle size={14} className="mr-1 sm:mr-2" />
+                            Block
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Fraud Detection Tab - Only for Data Manager */}
-        {(isAffiliateDataManager || hasPermission('*')) && (
-          <TabsContent value="fraud">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2 text-brand-black">
-                  <AlertTriangle size={20} className="text-red-600" />
-                  <span>Fraud Detection & Security</span>
-                </CardTitle>
-                <CardDescription>Monitor suspicious activities and protect platform integrity</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="text-center p-4 bg-red-50 rounded-lg border border-red-200">
-                      <p className="text-2xl font-bold text-red-600">2</p>
-                      <p className="text-sm text-gray-600">Active Alerts</p>
-                    </div>
-                    <div className="text-center p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                      <p className="text-2xl font-bold text-yellow-600">8</p>
-                      <p className="text-sm text-gray-600">Under Investigation</p>
-                    </div>
-                    <div className="text-center p-4 bg-green-50 rounded-lg border border-green-200">
-                      <p className="text-2xl font-bold text-green-600">23</p>
-                      <p className="text-sm text-gray-600">Resolved This Month</p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-medium mb-4">Recent Fraud Alerts</h4>
-                    <div className="space-y-4">
-                      {fraudAlerts.map((alert, index) => (
-                        <div key={index} className="border rounded-lg p-4 border-l-4 border-l-red-500">
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center space-x-2 mb-2">
-                                <Badge 
-                                  variant="outline" 
-                                  className={
-                                    alert.severity === 'high' ? 'text-red-600 border-red-600' :
-                                    'text-yellow-600 border-yellow-600'
-                                  }
-                                >
-                                  {alert.severity.toUpperCase()}
-                                </Badge>
-                                <span className="font-medium">{alert.type}</span>
-                              </div>
-                              <h5 className="font-medium text-brand-black">{alert.affiliateName}</h5>
-                              <p className="text-sm text-gray-600 mb-2">{alert.description}</p>
-                              <p className="text-xs text-gray-500">
-                                Detected: {alert.detectedDate} | Status: {alert.status}
-                              </p>
-                            </div>
-                            <div className="flex space-x-2">
-                              <Button size="sm" variant="outline">
-                                <Eye size={16} className="mr-2" />
-                                Investigate
-                              </Button>
-                              <Button size="sm" className="bg-red-600 hover:bg-red-700">
-                                <XCircle size={16} className="mr-2" />
-                                Block
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        )}
-      </Tabs>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export type AdminRole = 
   | 'super-admin'
@@ -27,6 +28,7 @@ interface AdminContextType {
   isAdminLoggedIn: boolean;
   adminLogin: (email: string, password: string) => Promise<boolean>;
   adminLogout: () => void;
+  acccountSetting: () => void;
   hasPermission: (permission: string) => boolean;
   hasRole: (role: AdminRole) => boolean;
 }
@@ -175,6 +177,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     setIsAdminLoggedIn(false);
     localStorage.removeItem('makemytrade_admin');
   };
+ const acccountSetting = () => {
+ window.location.href = "/account-settings"; 
+};
 
   const hasPermission = (permission: string): boolean => {
     if (!adminUser) return false;
@@ -192,6 +197,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       isAdminLoggedIn,
       adminLogin,
       adminLogout,
+      acccountSetting,
       hasPermission,
       hasRole
     }}>

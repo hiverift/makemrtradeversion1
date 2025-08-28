@@ -22,7 +22,7 @@ import { AdminProvider, useAdmin } from "./components/AdminContext";
 import { Toaster } from "./components/ui/sonner";
 
 type DashboardSection = "trading-accounts" | "finance" | "affiliate" | "profile";
-type PageType = "home" | "about" | "testimonials" | "promotions" | "affiliate" | "contact" | "auth" | "dashboard" | "admin" | "admin-login" | "terms" | "privacy" | "risk-disclaimer" | "wepoint-agreement" | "affiliate-agreement" | "faq";
+type PageType = "home" | "about" |"account-settings" | "testimonials" | "promotions" | "affiliate" | "contact" | "auth" | "dashboard" | "admin" | "admin-login" | "terms" | "privacy" | "risk-disclaimer" | "wepoint-agreement" | "affiliate-agreement" | "faq";
 
 function AppContent() {
   const { isLoggedIn } = useUser();
@@ -60,7 +60,10 @@ function AppContent() {
       setCurrentPage(page as PageType);
     }
   };
-
+const acccountSetting = () => {
+  // We'll call this via context so App can handle it
+  setCurrentPage("account-settings");
+};
   const handleNavigateToSection = (section: string) => {
     // Convert section string to DashboardSection type
     switch (section) {
@@ -128,7 +131,23 @@ function AppContent() {
           <Footer onNavigateToPage={navigateToPage} />
         </div>
       );
-      
+      case "account-settings":
+  return (
+    <div className="min-h-screen bg-white">
+      <Header
+        onNavigateToAuth={navigateToAuth}
+        onNavigateToPage={navigateToPage}
+        onNavigateToAdmin={navigateToAdmin}
+      />
+      <div className="container mx-auto px-4 py-16">
+        <h1 className="text-4xl font-bold mb-6 text-brand-black">
+          Account Settings
+        </h1>
+        <p className="text-gray-600">This is the account settings page.</p>
+      </div>
+      <Footer onNavigateToPage={navigateToPage} />
+    </div>
+  );
     case "promotions":
       return (
         <div className="min-h-screen bg-white">
@@ -242,7 +261,7 @@ function AppContent() {
 export default function App() {
   return (
     <UserProvider>
-      <AdminProvider>
+      <AdminProvider >
         <AppContent />
         <Toaster position="top-right" />
       </AdminProvider>

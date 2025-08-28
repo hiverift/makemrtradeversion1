@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Separator } from "./ui/separator";
 import { Eye, EyeOff, Mail, Lock, User, ArrowLeft } from "lucide-react";
 import { useUser } from "./UserContext";
-import { toast } from "sonner@2.0.3";
+import { toast } from "sonner";
 
 interface LoginRegisterProps {
   onBack?: () => void;

@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { History } from "lucide-react";
+
 
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -38,36 +41,49 @@ import { useAdmin } from "../AdminContext";
 import { UserManagement } from "./UserManagement";
 import { TradingManagement } from "./TradingManagement";
 import { AcademyManagement } from "./AcademyManagement";
-import { AffiliateManagement } from "./AffiliateManagement";
+import  AffiliateManagement from "./AffiliateManagement";
 import { ReportsAnalytics } from "./ReportsAnalytics";
 import { SecurityCompliance } from "./SecurityCompliance";
+import { AccountSettings } from "./AccountSettings";
+// import { ActivityLog } from "./ActivityLog";
+import { Activitylog } from "./Activitylog";
+
 
 type AdminSection = 
   | 'overview'
   | 'users' 
   | 'trading'
+  | 'account-settings'
   | 'academy'
   | 'affiliates'
   | 'reports'
   | 'security'
   | 'settings';
 
+
+
+  
 export function AdminDashboard() {
-  const { adminUser, adminLogout, hasPermission } = useAdmin();
+
+
+  const { adminUser, adminLogout,acccountSetting, hasPermission } = useAdmin();
   const [currentSection, setCurrentSection] = useState<AdminSection>('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  console.log("hasPermission:", hasPermission);  
+    console.log("adminLogout User:", adminLogout);  
+      console.log("AdmiadminUsern User:", adminUser);  
+// Helper function to safely format dates
+const formatDate = (date: Date | string | undefined) => {
+  if (!date) return 'Never';
+  try {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    return dateObj.toLocaleDateString();
+  } catch (error) {
+    return 'Invalid date';
+  }
+};
 
-  // Helper function to safely format dates
-  const formatDate = (date: Date | string | undefined) => {
-    if (!date) return 'Never';
-    try {
-      const dateObj = typeof date === 'string' ? new Date(date) : date;
-      return dateObj.toLocaleDateString();
-    } catch (error) {
-      return 'Invalid date';
-    }
-  };
-
+ 
   const formatTime = (date: Date | string | undefined) => {
     if (!date) return '';
     try {
@@ -81,6 +97,7 @@ export function AdminDashboard() {
     }
   };
 
+
   const menuItems = [
     { 
       id: 'overview' as AdminSection, 
@@ -88,6 +105,12 @@ export function AdminDashboard() {
       icon: BarChart3, 
       permission: '*'
     },
+    // {
+    //   id: 'account-settings' as AdminSection, 
+    //   label: 'Account Settings', 
+    //   icon: Settings, 
+    //   permission: 'account.view'
+    // },
     { 
       id: 'users' as AdminSection, 
       label: 'User Management', 
@@ -640,6 +663,7 @@ export function AdminDashboard() {
   );
 
   const renderContent = () => {
+    console.log("Current Section:", currentSection);
     switch (currentSection) {
       case 'users':
         return <UserManagement />;
@@ -653,6 +677,11 @@ export function AdminDashboard() {
         return <ReportsAnalytics />;
       case 'security':
         return <SecurityCompliance />;
+      case 'account-settings':
+        return <AccountSettings />;
+       case "Activitylog":          
+      return <Activitylog />;  
+
       default:
         return renderOverview();
     }
@@ -737,14 +766,19 @@ export function AdminDashboard() {
               <p className="text-xs text-gray-400">Joined {adminUser?.joinDate}</p>
             </div>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Settings size={16} className="mr-2" />
-              Account Settings
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <FileText size={16} className="mr-2" />
-              Activity Log
-            </DropdownMenuItem>
+         <DropdownMenuItem onClick={() => setCurrentSection("account-settings")}>
+  <Settings size={16} className="mr-2" />
+  Account Settings
+</DropdownMenuItem>
+
+           
+         <DropdownMenuItem onClick={() => setCurrentSection("Activitylog")}>
+  <History size={16} className="mr-2" />
+  Activity Log
+</DropdownMenuItem>
+
+
+            
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={adminLogout} className="text-red-600">
               <LogOut size={16} className="mr-2" />
@@ -850,6 +884,7 @@ export function AdminDashboard() {
           {currentSection === "affiliates" && "Handle affiliate partnerships and performance tracking"}
           {currentSection === "reports" && "Generate comprehensive analytics and reports"}
           {currentSection === "security" && "Monitor security and ensure platform compliance"}
+            {currentSection === "account-settings" && "Manage your account settings"} 
         </p>
       </div>
 
